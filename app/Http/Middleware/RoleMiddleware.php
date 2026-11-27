@@ -18,8 +18,11 @@ class RoleMiddleware
             return redirect()->route('login');
         }
 
+        // Mengambil nama role pengguna.
+        $namaRole = Auth::user()->role->nama_role;
+
         // Memeriksa kesesuaian role pengguna.
-        if (Auth::user()->role !== $role) {
+        if ($namaRole !== $role) {
             abort(403, 'Anda tidak memiliki akses ke halaman ini.');
         }
 

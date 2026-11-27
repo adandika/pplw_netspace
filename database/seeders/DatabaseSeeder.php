@@ -3,23 +3,54 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Role;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
+    // # MENJALANKAN SEEDER DATABASE
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        // Membuat role Admin.
+        $admin = Role::firstOrCreate([
+            'nama_role' => 'admin',
         ]);
+
+        // Membuat role Customer.
+        $customer = Role::firstOrCreate([
+            'nama_role' => 'customer',
+        ]);
+
+        // Membuat akun Admin.
+        User::updateOrCreate(
+            [
+                'email' => 'admin@netspace.test',
+            ],
+            [
+                'name' => 'Administrator',
+                'username' => 'admin',
+                'password' => Hash::make('admin123'),
+                'role_id' => $admin->id,
+                'email_verified_at' => now(),
+            ]
+        );
+
+        // Membuat akun Customer.
+        User::updateOrCreate(
+            [
+                'email' => 'customer@netspace.test',
+            ],
+            [
+                'name' => 'Customer NetSpace',
+                'username' => 'customer',
+                'password' => Hash::make('customer123'),
+                'role_id' => $customer->id,
+                'email_verified_at' => now(),
+            ]
+        );
+
+        // # MENJALANKAN SEEDER KATEGORI PC
+        $this->call(KategoriPcSeeder::class);
     }
 }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\User;
+use App\Models\Role;
 
 class AuthController extends Controller
 {
@@ -40,13 +41,16 @@ class AuthController extends Controller
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
         ]);
 
+        // Mengambil ID role Customer.
+        $role = Role::where('nama_role', 'customer')->firstOrFail();
+
         // Menyimpan akun baru dengan role Customer.
         User::create([
             'name' => $validated['name'],
             'username' => $validated['username'],
             'email' => $validated['email'],
             'password' => $validated['password'],
-            'role' => 'customer',
+            'role_id' => $role->id,
         ]);
 
         // Mengarahkan Customer ke halaman login.
@@ -87,12 +91,16 @@ class AuthController extends Controller
         // Memperbarui session setelah login berhasil.
         $request->session()->regenerate();
 
+        // Mengambil data role pengguna.
+        $user = Auth::user();
+        $namaRole = $user->role->nama_role;
+
         // Mengarahkan pengguna berdasarkan role.
-        if ($user->role === 'admin') {
+        if ($namaRole === 'admin') {
             return redirect()->route('admin.home');
         }
 
-        if ($user->role === 'customer') {
+        if ($namaRole === 'customer') {
             return redirect()->route('customer.home');
         }
 
