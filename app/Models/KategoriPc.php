@@ -17,4 +17,9 @@ class KategoriPc extends Model
     protected $fillable = [
         'nama_kategori',
     ];
+
+    public function pcs()
+    {
+        return $this->hasMany(PC::class, 'kategori_pc_idkategori_pc', 'idkategori_pc');
+    }
 }

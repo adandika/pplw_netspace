@@ -3,7 +3,9 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\KategoriPcController;
+use App\Http\Controllers\PCController;
 use App\Http\Controllers\PembayaranController;
+use App\Models\AreaWarnet;
 
 // # ROUTE AUTENTIKASI
 Route::get('/login', [AuthController::class, 'showLogin'])
@@ -38,6 +40,12 @@ Route::middleware(['auth', 'role:admin'])
             ->parameters([
                 'kategori-pc' => 'kategoriPc',
             ]);
+
+        // CRUD Area Warnet
+        Route::resource('area_warnet', AreaWarnet::class);
+
+        // CRUD PC
+        Route::resource('pc', PCController::class);
 
         // Verifikasi Pembayaran
         Route::get('/pembayaran', [PembayaranController::class, 'index'])

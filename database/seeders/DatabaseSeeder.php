@@ -50,7 +50,11 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // # MENJALANKAN SEEDER KATEGORI PC
-        $this->call(KategoriPcSeeder::class);
+        // # MENJALANKAN SEEDER KATEGORI PC, AREA WARNET, DAN PC
+        $this->call([
+            AreaWarnetSeeder::class,
+            KategoriPcSeeder::class,
+            PCSeeder::class,
+        ]);
     }
 }
