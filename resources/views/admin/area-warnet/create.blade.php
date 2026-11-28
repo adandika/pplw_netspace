@@ -1,6 +1,6 @@
 <h3>Tambah Area Warnet</h3>
 
-<form action="{{ route('admin.area-warnet.store') }}" method="POST">
+<form action="{{ route('admin.area_warnet.store') }}" method="POST">
     @csrf
     <div>
         <label>Nama Area</label>
@@ -12,5 +12,5 @@
 
     <br>
     <button type="submit">Simpan</button>
-    <a href="{{ route('admin.area-warnet.index') }}">Batal</a>
+    <a href="{{ route('admin.area_warnet.index') }}">Batal</a>
 </form>

@@ -1,6 +1,6 @@
 <h3>Edit Area Warnet</h3>
 
-<form action="{{ route('admin.area-warnet.update', $areaWarnet->idarea_warnet) }}" method="POST">
+<form action="{{ route('admin.area_warnet.update', $areaWarnet->idarea_warnet) }}" method="POST">
     @csrf
     @method('PUT')
     <div>
@@ -13,5 +13,5 @@
 
     <br>
     <button type="submit">Update</button>
-    <a href="{{ route('admin.area-warnet.index') }}">Batal</a>
+    <a href="{{ route('admin.area_warnet.index') }}">Batal</a>
 </form>

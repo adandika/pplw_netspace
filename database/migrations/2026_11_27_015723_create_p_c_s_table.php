@@ -27,7 +27,7 @@ return new class extends Migration
                 ->onDelete('cascade');
 
             $table->foreign('area_warnet_idarea_warnet')
-                ->references('idarea_warnet')->on('area_warnet')
+                ->references('idarea_warnet')->on('area_warnets')
                 ->onDelete('cascade');
         });
     }

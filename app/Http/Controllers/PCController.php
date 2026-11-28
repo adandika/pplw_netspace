@@ -35,11 +35,11 @@ class PCController extends Controller
     {
         $request->validate([
             'nama_pc' => 'required|string|max:45',
-            'spesifikasi' => 'string|max:200',
+            'spesifikasi' => 'required|string|max:200',
             'harga_per_jam' => 'required|numeric',
             'status' => 'required|max:1',
             'kategori_pc_idkategori_pc' => 'required|exists:kategori_pc,idkategori_pc',
-            'area_warnet_idarea_warnet' => 'required|exists:area_warnet, idarea_warnet',
+            'area_warnet_idarea_warnet' => 'required|exists:area_warnets,idarea_warnet',
         ]);
 
         PC::create($request->all());
@@ -51,7 +51,7 @@ class PCController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(PC $pC)
+    public function show(PC $pc)
     {
         //
     }
@@ -59,28 +59,29 @@ class PCController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(Request $request, PC $pC)
+    public function edit(PC $pc)
     {
         $kategoris = KategoriPc::all();
         $areas = AreaWarnet::all();
-        return view('admin.pc.edit', compact('pC', 'kategoris', 'areas'));
+
+        return view('admin.pc.edit', compact('pc', 'kategoris', 'areas'));
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, PC $pC)
+    public function update(Request $request, PC $pc)
     {
         $request->validate([
             'nama_pc' => 'required|string|max:45',
-            'spesifikasi' => 'string|max:200',
+            'spesifikasi' => 'required|string|max:200',
             'harga_per_jam' => 'required|numeric',
             'status' => 'required|max:1',
             'kategori_pc_idkategori_pc' => 'required|exists:kategori_pc,idkategori_pc',
-            'area_warnet_idarea_warnet' => 'required|exists:area_warnet, idarea_warnet',
+            'area_warnet_idarea_warnet' => 'required|exists:area_warnets,idarea_warnet',
         ]);
 
-        $pC->update($request->all());
+        $pc->update($request->all());
         return redirect()
             ->route('admin.pc.index')
             ->with('success', 'Data PC berhasil diperbarui!');
@@ -89,9 +90,10 @@ class PCController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(PC $pC)
+    public function destroy(PC $pc)
     {
-        $pC->delete();
+        $pc->delete();
+
         return redirect()
             ->route('admin.pc.index')
             ->with('success', 'Data PC berhasil dihapus!');

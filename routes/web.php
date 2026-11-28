@@ -5,7 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\KategoriPcController;
 use App\Http\Controllers\PCController;
 use App\Http\Controllers\PembayaranController;
-use App\Models\AreaWarnet;
+use App\Http\Controllers\AreaWarnetController;
 
 // # ROUTE AUTENTIKASI
 Route::get('/login', [AuthController::class, 'showLogin'])
@@ -42,7 +42,10 @@ Route::middleware(['auth', 'role:admin'])
             ]);
 
         // CRUD Area Warnet
-        Route::resource('area_warnet', AreaWarnet::class);
+        Route::resource('area_warnet', AreaWarnetController::class)
+            ->parameters([
+                'area_warnet' => 'areaWarnet',
+            ]);
 
         // CRUD PC
         Route::resource('pc', PCController::class);

@@ -35,7 +35,7 @@ class AreaWarnetController extends Controller
 
         AreaWarnet::create($request->all());
         return redirect()
-            ->route('admin.area-warnet.index')
+            ->route('admin.area_warnet.index')
             ->with('success', 'Area warnet berhasil dibuat!');
     }
 
@@ -66,7 +66,7 @@ class AreaWarnetController extends Controller
 
         $areaWarnet->update($request->all());
         return redirect()
-            ->route('admin.area-warnet.index')
+            ->route('admin.area_warnet.index')
             ->with('success', 'Area warnet berhasil diperbarui!');
     }
 
@@ -77,7 +77,7 @@ class AreaWarnetController extends Controller
     {
         $areaWarnet->delete();
         return redirect()
-            ->route('admin.area-warnet.index')
+            ->route('admin.area_warnet.index')
             ->with('success', 'Area warnet berhasil dihapus!');
     }
 }

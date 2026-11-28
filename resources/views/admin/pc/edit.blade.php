@@ -1,5 +1,6 @@
-<form action="{{ route('admin.pc.store') }}" method="POST">
+<form action="{{ route('admin.pc.update', $pc->idpc) }}" method="POST">
     @csrf
+    @method('PUT')
     <div>
         <label>Nama PC</label>
         <input type="text" name="nama_pc" maxlength="45" value="{{ old('nama_pc', $pc->nama_pc ?? '') }}" required>

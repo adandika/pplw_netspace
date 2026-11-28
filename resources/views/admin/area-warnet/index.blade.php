@@ -1,4 +1,4 @@
-<a href="{{ route('admin.area-warnet.create') }}">+ Tambah Area Warnet</a>
+<a href="{{ route('admin.area_warnet.create') }}">+ Tambah Area Warnet</a>
 
 @if (session('success'))
     <p style="color: green;">{{ session('success') }}</p>
@@ -18,8 +18,8 @@
             <td>{{ $area->idarea_warnet }}</td>
             <td>{{ $area->nama_area }}</td>
             <td>
-                <a href="{{ route('admin.area-warnet.edit', $area->idarea_warnet) }}">Edit</a>
-                <form action="{{ route('admin.area-warnet.destroy', $area->idarea_warnet) }}" method="POST" style="display:inline;">
+                <a href="{{ route('admin.area_warnet.edit', $area->idarea_warnet) }}">Edit</a>
+                <form action="{{ route('admin.area_warnet.destroy', $area->idarea_warnet) }}" method="POST" style="display:inline;">
                     @csrf
                     @method('DELETE')
                     <button type="submit" onclick="return confirm('Hapus area ini?')">Hapus</button>

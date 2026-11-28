@@ -6,9 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class PC extends Model
 {
-    protected $table = 'pc';
+    protected $table = 'p_c_s';
     protected $primaryKey = 'idpc';
-    public $timestamps = false;
+    public $timestamps = true;
 
     protected $fillable = [
         'nama_pc', 'spesifikasi', 'harga_per_jam', 'status', 'kategori_pc_idkategori_pc', 'area_warnet_idarea_warnet',
