@@ -6,6 +6,8 @@ use App\Http\Controllers\KategoriPcController;
 use App\Http\Controllers\PCController;
 use App\Http\Controllers\PembayaranController;
 use App\Http\Controllers\AreaWarnetController;
+use App\Http\Controllers\SesiController;
+use App\Http\Controllers\PerpanjanganController;
 
 // # ROUTE AUTENTIKASI
 Route::get('/login', [AuthController::class, 'showLogin'])
@@ -62,6 +64,25 @@ Route::middleware(['auth', 'role:admin'])
 
         Route::patch('/pembayaran/{id}/tolak', [PembayaranController::class, 'tolak'])
             ->name('pembayaran.tolak');
+        // ROUTE SESI
+        Route::get('/sesi', [SesiController::class, 'index'])
+            ->name('sesi.index');
+
+        Route::post('/penyewaan/{id}/checkin', [SesiController::class, 'checkin'])
+            ->name('sesi.checkin');
+
+        Route::patch('/sesi/{id}/checkout', [SesiController::class, 'checkout'])
+            ->name('sesi.checkout');
+
+        // ROUTE PERPANJANGAN ADMIN
+        Route::get('/perpanjangan', [PerpanjanganController::class, 'index'])
+            ->name('perpanjangan.index');
+
+        Route::patch('/perpanjangan/{id}/setujui', [PerpanjanganController::class, 'setujui'])
+            ->name('perpanjangan.setujui');
+
+        Route::patch('/perpanjangan/{id}/tolak', [PerpanjanganController::class, 'tolak'])
+            ->name('perpanjangan.tolak');
     });
 
 // # ROUTE CUSTOMER
@@ -82,4 +103,10 @@ Route::middleware(['auth', 'role:customer'])
         // Mengirim Pembayaran
         Route::post('/penyewaan/{id}/pembayaran', [PembayaranController::class, 'kirim'])
             ->name('pembayaran.kirim');
+        // ROUTE PERPANJANGAN CUSTOMER
+        Route::get('/perpanjangan', [PerpanjanganController::class, 'customerIndex'])
+            ->name('perpanjangan.index');
+
+        Route::post('/penyewaan/{id}/perpanjangan', [PerpanjanganController::class, 'store'])
+            ->name('perpanjangan.store');
     });
