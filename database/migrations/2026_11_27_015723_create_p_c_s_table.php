@@ -19,7 +19,7 @@ return new class extends Migration
             $table->char('status', 1)->default('1');
             $table->timestamps();
 
-            $table->unsignedInteger('kategori_pc_idkategori_pc');
+            $table->unsignedBigInteger('kategori_pc_idkategori_pc');
             $table->unsignedInteger('area_warnet_idarea_warnet');
 
             $table->foreign('kategori_pc_idkategori_pc')

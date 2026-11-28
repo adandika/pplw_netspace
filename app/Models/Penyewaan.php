@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Penyewaan extends Model
 {
@@ -55,4 +56,13 @@ class Penyewaan extends Model
             'idpenyewaan'
         );
     }
+    // # RELASI KE DETAIL PENYEWAAN
+public function detailPenyewaan(): HasMany
+{
+    return $this->hasMany(
+        DetailPenyewaan::class,
+        'penyewaan_idpenyewaan',
+        'idpenyewaan'
+    );
+}
 }
