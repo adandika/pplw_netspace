@@ -34,16 +34,39 @@
                 <nav class="mt-2">
                     <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" role="menu">
                         <li class="nav-item">
-                            <a href="/dashboard" class="nav-link active">
+                            <a href="{{ route('admin.home') }}"
+                                class="nav-link {{ request()->routeIs('admin.home') ? 'active' : '' }}">
                                 <i class="nav-icon bi bi-speedometer"></i>
                                 <p>Dashboard</p>
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a href="{{ route('admin.area-warnet.index') }}"
+                                class="nav-link {{ request()->routeIs('admin.area-warnet.*') ? 'active' : '' }}">
+                                <i class="nav-icon bi bi-geo-alt"></i>
+                                <p>Area Warnet</p>
+                          </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a href="{{ route('admin.sesi.index') }}"
+                                class="nav-link {{ request()->routeIs('admin.sesi.*') ? 'active' : '' }}">
+                                <i class="nav-icon bi bi-clock-history"></i>
+                                <p>Manajemen Sesi</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{{ route('admin.perpanjangan.index') }}"
+                                class="nav-link {{ request()->routeIs('admin.perpanjangan.*') ? 'active' : '' }}">
+                                <i class="nav-icon bi bi-clock-history"></i>
+                                <p>Perpanjangan</p>
                             </a>
                         </li>
                     </ul>
                 </nav>
             </div>
         </aside>
-
         <main class="app-main">
             <div class="app-content-header">
                 <div class="container-fluid">
