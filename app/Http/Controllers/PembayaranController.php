@@ -25,7 +25,12 @@ class PembayaranController extends Controller
     // # MENAMPILKAN DETAIL PEMBAYARAN
     public function show(string $id): View
     {
-        $pembayaran = Pembayaran::with(['penyewaan.user', 'verifier'])
+        $pembayaran = Pembayaran::with([
+            'penyewaan.user',
+            'penyewaan.detailPenyewaan.pc',
+            'verifier',
+            'penyewaan.detailPenyewaan.sesi',
+        ])
             ->findOrFail($id);
 
         return view('admin.pembayaran.show', compact('pembayaran'));
@@ -108,7 +113,10 @@ class PembayaranController extends Controller
     // # MENAMPILKAN PENYEWAAN MILIK CUSTOMER
     public function customerIndex(): View
     {
-        $penyewaan = Penyewaan::with('pembayaran')
+        $penyewaan = Penyewaan::with([
+            'pembayaran',
+            'detailPenyewaan.pc',
+        ])
             ->where('user_iduser', Auth::id())
             ->orderByDesc('idpenyewaan')
             ->paginate(10);

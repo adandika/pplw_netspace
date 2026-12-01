@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Sesi extends Model
 {
@@ -18,15 +19,15 @@ class Sesi extends Model
         'status_sesi',
         'checkout_oleh',
         'checkin_oleh',
-        'penyewaan_idpenyewaan',
+        'detail_penyewaan_iddetail_penyewaan',
     ];
 
-    public function penyewaan()
+    public function detailPenyewaan(): BelongsTo
     {
         return $this->belongsTo(
-            Penyewaan::class,
-            'penyewaan_idpenyewaan',
-            'idpenyewaan'
+            DetailPenyewaan::class,
+            'detail_penyewaan_iddetail_penyewaan',
+            'iddetail_penyewaan'
         );
     }
 }

@@ -3,50 +3,73 @@
 namespace App\Http\Controllers;
 
 use App\Models\Perpanjangan;
-use App\Models\Penyewaan;
+use App\Models\DetailPenyewaan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class PerpanjanganController extends Controller
 {
-    // Daftar pengajuan untuk admin
+    // # MENAMPILKAN DAFTAR PENGAJUAN ADMIN
     public function index()
     {
-        $perpanjangan = Perpanjangan::with('penyewaan')
+        $perpanjangan = Perpanjangan::with([
+            'detailPenyewaan.penyewaan',
+            'detailPenyewaan.pc',
+        ])
             ->orderByDesc('idperpanjangan')
             ->get();
 
         return view('admin.perpanjangan.index', compact('perpanjangan'));
     }
 
-    // Daftar pengajuan milik customer
+    // # MENAMPILKAN DAFTAR PENGAJUAN CUSTOMER
     public function customerIndex()
-{
-    $perpanjangan = Perpanjangan::with('penyewaan')
-        ->where('diajukan_oleh', Auth::id())
-        ->orderByDesc('idperpanjangan')
-        ->get();
-
-    $penyewaanAktif = Penyewaan::where('user_iduser', Auth::id())
-        ->where('status_penyewaan', 'berlangsung')
-        ->get();
-
-    return view('customer.perpanjangan.index', compact(
-        'perpanjangan',
-        'penyewaanAktif'
-    ));
-}
-
-    // Customer mengajukan perpanjangan
-    public function store(Request $request, $id)
     {
-        $request->validate([
-            'tambah_durasi' => 'required|integer|min:1',
+        $perpanjangan = Perpanjangan::with([
+            'detailPenyewaan.penyewaan',
+            'detailPenyewaan.pc',
+        ])
+            ->where('diajukan_oleh', Auth::id())
+            ->orderByDesc('idperpanjangan')
+            ->get();
+
+        $detailPenyewaanAktif = DetailPenyewaan::with([
+            'penyewaan',
+            'pc',
+            'sesi',
+        ])
+            ->whereHas('penyewaan', function ($query) {
+                $query->where('user_iduser', Auth::id())
+                    ->where('status_penyewaan', 'berlangsung');
+            })
+            ->whereHas('sesi', function ($query) {
+                $query->where('status_sesi', 'aktif');
+            })
+            ->get();
+
+        return view('customer.perpanjangan.index', compact(
+            'perpanjangan',
+            'detailPenyewaanAktif'
+        ));
+    }
+
+    // # CUSTOMER MENGAJUKAN PERPANJANGAN PER PC
+    public function store(Request $request, int $id)
+    {
+        $validated = $request->validate([
+            'tambah_durasi' => ['required', 'integer', 'min:1'],
         ]);
 
-        DB::transaction(function () use ($request, $id) {
-            $penyewaan = Penyewaan::where('idpenyewaan', $id)
+        DB::transaction(function () use ($validated, $id) {
+            $detail = DetailPenyewaan::where(
+                'iddetail_penyewaan',
+                $id
+            )
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $penyewaan = $detail->penyewaan()
                 ->lockForUpdate()
                 ->firstOrFail();
 
@@ -58,38 +81,52 @@ class PerpanjanganController extends Controller
                 abort(422, 'Penyewaan tidak sedang berlangsung.');
             }
 
-            $sudahMengajukan = Perpanjangan::where(
-                'penyewaan_idpenyewaan', $id
-            )->where('status_perpanjangan', 'menunggu')->exists();
+            $sesi = $detail->sesi;
 
-            if ($sudahMengajukan) {
-                abort(422, 'Masih ada pengajuan perpanjangan yang menunggu.');
+            if (!$sesi || $sesi->status_sesi !== 'aktif') {
+                abort(422, 'Sesi PC ini tidak sedang aktif.');
             }
 
-            $biayaTambahan = $penyewaan->detailPenyewaan
-                ->sum(function ($detail) use ($request) {
-                    return $detail->pc->harga_per_jam * $request->tambah_durasi;
-                });
+            $sudahMengajukan = Perpanjangan::where(
+                'detail_penyewaan_iddetail_penyewaan',
+                $id
+            )
+                ->where('status_perpanjangan', 'menunggu')
+                ->exists();
+
+            if ($sudahMengajukan) {
+                abort(422, 'Masih ada pengajuan perpanjangan yang menunggu untuk PC ini.');
+            }
+
+            $biayaTambahan = $detail->harga_per_jam
+                * $validated['tambah_durasi'];
 
             Perpanjangan::create([
                 'tgl_perpanjangan' => now()->toDateString(),
-                'tambah_durasi' => $request->tambah_durasi,
+                'tambah_durasi' => $validated['tambah_durasi'],
                 'biaya_tambahan' => $biayaTambahan,
                 'status_perpanjangan' => 'menunggu',
                 'diajukan_oleh' => Auth::id(),
                 'waktu_pengajuan' => now(),
-                'penyewaan_idpenyewaan' => $id,
+                'detail_penyewaan_iddetail_penyewaan'
+                    => $detail->iddetail_penyewaan,
             ]);
         });
 
-        return back()->with('success', 'Pengajuan perpanjangan berhasil dikirim.');
+        return back()->with(
+            'success',
+            'Pengajuan perpanjangan berhasil dikirim.'
+        );
     }
 
-    // Admin menyetujui pengajuan
-    public function setujui($id)
+    // # ADMIN MENYETUJUI PENGAJUAN
+    public function setujui(int $id)
     {
         DB::transaction(function () use ($id) {
-            $perpanjangan = Perpanjangan::where('idperpanjangan', $id)
+            $perpanjangan = Perpanjangan::where(
+                'idperpanjangan',
+                $id
+            )
                 ->lockForUpdate()
                 ->firstOrFail();
 
@@ -97,16 +134,33 @@ class PerpanjanganController extends Controller
                 abort(422, 'Pengajuan sudah diproses.');
             }
 
-            $penyewaan = Penyewaan::where(
-                'idpenyewaan',
-                $perpanjangan->penyewaan_idpenyewaan
-            )->lockForUpdate()->firstOrFail();
+            $detail = DetailPenyewaan::where(
+                'iddetail_penyewaan',
+                $perpanjangan->detail_penyewaan_iddetail_penyewaan
+            )
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $penyewaan = $detail->penyewaan()
+                ->lockForUpdate()
+                ->firstOrFail();
 
             if ($penyewaan->status_penyewaan !== 'berlangsung') {
                 abort(422, 'Penyewaan tidak sedang berlangsung.');
             }
 
-            $penyewaan->increment('durasi', $perpanjangan->tambah_durasi);
+            $sesi = $detail->sesi;
+
+            if (!$sesi || $sesi->status_sesi !== 'aktif') {
+                abort(422, 'Sesi PC ini sudah selesai.');
+            }
+
+            $detail->update([
+                'durasi' => $detail->durasi
+                    + $perpanjangan->tambah_durasi,
+                'subtotal' => $detail->subtotal
+                    + $perpanjangan->biaya_tambahan,
+            ]);
 
             $penyewaan->update([
                 'total_biaya' => $penyewaan->total_biaya
@@ -120,33 +174,42 @@ class PerpanjanganController extends Controller
             ]);
         });
 
-        return back()->with('success', 'Perpanjangan berhasil disetujui.');
+        return back()->with(
+            'success',
+            'Perpanjangan berhasil disetujui.'
+        );
     }
 
-    // Admin menolak pengajuan
-public function tolak(Request $request, $id)
-{
-    $request->validate([
-        'catatan_admin' => 'required|string|max:255',
-    ]);
-
-    DB::transaction(function () use ($request, $id) {
-        $perpanjangan = Perpanjangan::where('idperpanjangan', $id)
-            ->lockForUpdate()
-            ->firstOrFail();
-
-        if ($perpanjangan->status_perpanjangan !== 'menunggu') {
-            abort(422, 'Pengajuan sudah diproses.');
-        }
-
-        $perpanjangan->update([
-            'status_perpanjangan' => 'ditolak',
-            'diproses_oleh' => Auth::id(),
-            'waktu_proses' => now(),
-            'catatan_admin' => $request->catatan_admin,
+    // # ADMIN MENOLAK PENGAJUAN
+    public function tolak(Request $request, int $id)
+    {
+        $validated = $request->validate([
+            'catatan_admin' => ['required', 'string', 'max:255'],
         ]);
-    });
 
-    return back()->with('success', 'Pengajuan perpanjangan ditolak.');
-}
+        DB::transaction(function () use ($validated, $id) {
+            $perpanjangan = Perpanjangan::where(
+                'idperpanjangan',
+                $id
+            )
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($perpanjangan->status_perpanjangan !== 'menunggu') {
+                abort(422, 'Pengajuan sudah diproses.');
+            }
+
+            $perpanjangan->update([
+                'status_perpanjangan' => 'ditolak',
+                'diproses_oleh' => Auth::id(),
+                'waktu_proses' => now(),
+                'catatan_admin' => $validated['catatan_admin'],
+            ]);
+        });
+
+        return back()->with(
+            'success',
+            'Pengajuan perpanjangan ditolak.'
+        );
+    }
 }

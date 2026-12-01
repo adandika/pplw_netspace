@@ -8,6 +8,7 @@ use App\Http\Controllers\PembayaranController;
 use App\Http\Controllers\AreaWarnetController;
 use App\Http\Controllers\SesiController;
 use App\Http\Controllers\PerpanjanganController;
+use App\Http\Controllers\PenyewaanController;
 
 // # ROUTE AUTENTIKASI
 Route::get('/login', [AuthController::class, 'showLogin'])
@@ -31,28 +32,28 @@ Route::middleware(['auth', 'role:admin'])
     ->name('admin.')
     ->group(function () {
 
-        // Dashboard Admin
+        // # DASHBOARD ADMIN
         Route::get('/', function () {
             return 'Halaman Admin NetSpace';
         })->name('home');
 
-        // CRUD Kategori PC
+        // # CRUD KATEGORI PC
         Route::resource('kategori-pc', KategoriPcController::class)
             ->except(['show'])
             ->parameters([
                 'kategori-pc' => 'kategoriPc',
             ]);
 
-        // CRUD Area Warnet
+        // # CRUD AREA WARNET
         Route::resource('area_warnet', AreaWarnetController::class)
             ->parameters([
                 'area_warnet' => 'areaWarnet',
             ]);
 
-        // CRUD PC
+        // # CRUD PC
         Route::resource('pc', PCController::class);
 
-        // Verifikasi Pembayaran
+        // # VERIFIKASI PEMBAYARAN
         Route::get('/pembayaran', [PembayaranController::class, 'index'])
             ->name('pembayaran.index');
 
@@ -64,17 +65,18 @@ Route::middleware(['auth', 'role:admin'])
 
         Route::patch('/pembayaran/{id}/tolak', [PembayaranController::class, 'tolak'])
             ->name('pembayaran.tolak');
-        // ROUTE SESI
+
+        // # MANAJEMEN SESI
         Route::get('/sesi', [SesiController::class, 'index'])
             ->name('sesi.index');
 
-        Route::post('/penyewaan/{id}/checkin', [SesiController::class, 'checkin'])
+        Route::post('/detail-penyewaan/{id}/checkin', [SesiController::class, 'checkin'])
             ->name('sesi.checkin');
 
         Route::patch('/sesi/{id}/checkout', [SesiController::class, 'checkout'])
             ->name('sesi.checkout');
 
-        // ROUTE PERPANJANGAN ADMIN
+        // # PERPANJANGAN ADMIN
         Route::get('/perpanjangan', [PerpanjanganController::class, 'index'])
             ->name('perpanjangan.index');
 
@@ -91,22 +93,30 @@ Route::middleware(['auth', 'role:customer'])
     ->name('customer.')
     ->group(function () {
 
-        // Dashboard Customer
+        // # DASHBOARD CUSTOMER
         Route::get('/', function () {
             return 'Halaman Customer NetSpace';
         })->name('home');
 
-        // Daftar Penyewaan dan Pembayaran
+        // # KATALOG PC DAN BOOKING
+        Route::get('/penyewaan', [PenyewaanController::class, 'index'])
+            ->name('penyewaan.index');
+
+        Route::post('/penyewaan', [PenyewaanController::class, 'store'])
+            ->name('penyewaan.store');
+
+        // # DAFTAR PENYEWAAN DAN PEMBAYARAN
         Route::get('/pembayaran', [PembayaranController::class, 'customerIndex'])
             ->name('pembayaran.index');
 
-        // Mengirim Pembayaran
+        // # MENGIRIM PEMBAYARAN
         Route::post('/penyewaan/{id}/pembayaran', [PembayaranController::class, 'kirim'])
             ->name('pembayaran.kirim');
-        // ROUTE PERPANJANGAN CUSTOMER
+
+        // # PERPANJANGAN CUSTOMER
         Route::get('/perpanjangan', [PerpanjanganController::class, 'customerIndex'])
             ->name('perpanjangan.index');
 
-        Route::post('/penyewaan/{id}/perpanjangan', [PerpanjanganController::class, 'store'])
+        Route::post('/detail-penyewaan/{id}/perpanjangan', [PerpanjanganController::class, 'store'])
             ->name('perpanjangan.store');
     });

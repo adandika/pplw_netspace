@@ -10,6 +10,7 @@
 <body class="bg-light">
 
 <div class="container py-5">
+
     <div class="mb-4">
         <a href="{{ route('admin.pembayaran.index') }}"
            class="btn btn-outline-secondary mb-3">
@@ -17,7 +18,7 @@
         </a>
 
         <h3 class="fw-bold mb-1">Detail Pembayaran</h3>
-        <p class="text-muted mb-0">Periksa informasi pembayaran penyewaan.</p>
+        <p class="text-muted mb-0">Informasi pembayaran dan daftar PC yang disewa.</p>
     </div>
 
     @if (session('error'))
@@ -26,6 +27,13 @@
         </div>
     @endif
 
+    @if (session('success'))
+        <div class="alert alert-success">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    {{-- INFORMASI PEMBAYARAN --}}
     <div class="card border-0 shadow-sm mb-4">
         <div class="card-body">
             <h5 class="fw-bold mb-3">Informasi Pembayaran</h5>
@@ -58,7 +66,7 @@
                     </td>
                 </tr>
                 <tr>
-                    <th>Status</th>
+                    <th>Status Pembayaran</th>
                     <td>
                         @if ($pembayaran->status_pembayaran === 'menunggu')
                             <span class="badge text-bg-warning">Menunggu</span>
@@ -85,6 +93,100 @@
         </div>
     </div>
 
+    {{-- DAFTAR PC YANG DISEWA --}}
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <h5 class="fw-bold mb-3">Daftar PC yang Disewa</h5>
+
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>No</th>
+                            <th>Nama PC</th>
+                            <th>Durasi</th>
+                            <th>Harga Per Jam</th>
+                            <th>Subtotal</th>
+                            <th>Status Sesi</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @forelse ($pembayaran->penyewaan->detailPenyewaan as $detail)
+                            <tr>
+                                <td>{{ $loop->iteration }}</td>
+
+                                <td>
+                                    {{ $detail->pc->nama_pc ?? 'PC tidak ditemukan' }}
+                                </td>
+
+                                <td>{{ $detail->durasi }} jam</td>
+
+                                <td>
+                                    Rp{{ number_format($detail->harga_per_jam, 0, ',', '.') }}
+                                </td>
+
+                                <td>
+                                    Rp{{ number_format($detail->subtotal, 0, ',', '.') }}
+                                </td>
+
+                                <td>
+                                    @if (!$detail->sesi)
+                                        <span class="badge text-bg-secondary">
+                                            Belum Check-in
+                                        </span>
+                                    @elseif ($detail->sesi->status_sesi === 'aktif')
+                                        <span class="badge text-bg-success">
+                                            Aktif
+                                        </span>
+                                    @else
+                                        <span class="badge text-bg-secondary">
+                                            Selesai
+                                        </span>
+                                    @endif
+                                </td>
+
+                                <td>
+                                    @if (
+                                        $pembayaran->status_pembayaran === 'disetujui'
+                                        && in_array(
+                                            $pembayaran->penyewaan->status_penyewaan,
+                                            ['dikonfirmasi', 'berlangsung'],
+                                            true
+                                        )
+                                        && !$detail->sesi
+                                    )
+                                        <form action="{{ route('admin.sesi.checkin', $detail->iddetail_penyewaan) }}"
+                                              method="POST"
+                                              onsubmit="return confirm('Yakin ingin melakukan Check-in PC ini?')">
+                                            @csrf
+
+                                            <button type="submit" class="btn btn-success btn-sm">
+                                                Check-in
+                                            </button>
+                                        </form>
+                                    @elseif ($detail->sesi)
+                                        <span class="text-muted small">Tidak tersedia</span>
+                                    @else
+                                        <span class="text-muted small">Menunggu persetujuan</span>
+                                    @endif
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="7" class="text-center text-muted">
+                                    Belum ada PC dalam penyewaan ini.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    {{-- TINDAKAN VERIFIKASI --}}
     @if ($pembayaran->status_pembayaran === 'menunggu')
         <div class="card border-0 shadow-sm">
             <div class="card-body">
@@ -137,6 +239,7 @@
             </div>
         </div>
     @endif
+
 </div>
 
 </body>

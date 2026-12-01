@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class DetailPenyewaan extends Model
 {
@@ -16,6 +18,8 @@ class DetailPenyewaan extends Model
     protected $fillable = [
         'penyewaan_idpenyewaan',
         'pc_idpc',
+        'waktu_mulai',
+        'durasi',
         'harga_per_jam',
         'subtotal',
     ];
@@ -23,6 +27,8 @@ class DetailPenyewaan extends Model
     protected function casts(): array
     {
         return [
+            'waktu_mulai' => 'datetime',
+            'durasi' => 'integer',
             'harga_per_jam' => 'decimal:2',
             'subtotal' => 'decimal:2',
         ];
@@ -43,6 +49,24 @@ class DetailPenyewaan extends Model
             PC::class,
             'pc_idpc',
             'idpc'
+        );
+    }
+
+    public function sesi(): HasOne
+    {
+        return $this->hasOne(
+            Sesi::class,
+            'detail_penyewaan_iddetail_penyewaan',
+            'iddetail_penyewaan'
+        );
+    }
+
+    public function perpanjangan(): HasMany
+    {
+        return $this->hasMany(
+            Perpanjangan::class,
+            'detail_penyewaan_iddetail_penyewaan',
+            'iddetail_penyewaan'
         );
     }
 }

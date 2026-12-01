@@ -6,10 +6,46 @@
     <title>Pembayaran Saya - NetSpace</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-light">
 
-    <nav class="navbar navbar-dark bg-primary">
+    <style>
+        body {
+            background-color: #f4f6f9;
+        }
+
+        .navbar {
+            background-color: #2563eb;
+        }
+
+        .transaction-card {
+            border: 0;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .transaction-header {
+            background-color: #f8fafc;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .detail-table th {
+            background-color: #f8fafc;
+            white-space: nowrap;
+        }
+
+        .transaction-total {
+            background-color: #eff6ff;
+            border-radius: 8px;
+        }
+
+        .text-price {
+            color: #1d4ed8;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-dark">
         <div class="container">
             <span class="navbar-brand fw-bold">NetSpace</span>
 
@@ -32,8 +68,8 @@
 
         <div class="mb-4">
             <h3 class="fw-bold">Pembayaran Saya</h3>
-            <p class="text-muted">
-                Lihat penyewaan dan kirim pembayaran untuk penyewaan Anda.
+            <p class="text-muted mb-0">
+                Lihat rincian penyewaan PC dan status pembayaran Anda.
             </p>
         </div>
 
@@ -51,48 +87,123 @@
 
         @if ($penyewaan->count() > 0)
 
-            <div class="card border-0 shadow-sm">
-                <div class="card-body">
+            @foreach ($penyewaan as $item)
 
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle">
+                <div class="card transaction-card shadow-sm mb-4">
 
-                            <thead class="table-light">
-                                <tr>
-                                    <th>Kode Penyewaan</th>
-                                    <th>Waktu Mulai</th>
-                                    <th>Durasi</th>
-                                    <th>Total Biaya</th>
-                                    <th>Status Penyewaan</th>
-                                    <th>Status Pembayaran</th>
-                                    <th>Aksi</th>
-                                </tr>
-                            </thead>
+                    <div class="card-header transaction-header p-3">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
 
-                            <tbody>
-                                @foreach ($penyewaan as $item)
+                            <div>
+                                <div class="text-muted small">
+                                    Kode Penyewaan
+                                </div>
+
+                                <div class="fw-bold">
+                                    {{ $item->kode_penyewaan }}
+                                </div>
+                            </div>
+
+                            <div class="text-md-end">
+                                <div class="text-muted small">
+                                    Tanggal Penyewaan
+                                </div>
+
+                                <div class="fw-semibold">
+                                    {{ $item->tgl_penyewaan->format('d-m-Y H:i') }}
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="card-body p-3">
+
+                        <h6 class="fw-bold mb-3">
+                            Rincian PC yang Dipesan
+                        </h6>
+
+                        <div class="table-responsive">
+                            <table class="table table-bordered detail-table align-middle">
+
+                                <thead>
                                     <tr>
-                                        <td class="fw-semibold">
-                                            {{ $item->kode_penyewaan }}
-                                        </td>
+                                        <th width="50">No.</th>
+                                        <th>Nama PC</th>
+                                        <th>Waktu Mulai</th>
+                                        <th>Durasi</th>
+                                        <th>Harga per Jam</th>
+                                        <th>Subtotal</th>
+                                    </tr>
+                                </thead>
 
-                                        <td>
-                                            {{ $item->waktu_mulai->format('d-m-Y H:i') }}
-                                        </td>
+                                <tbody>
+                                    @forelse ($item->detailPenyewaan as $index => $detail)
+                                        <tr>
+                                            <td>{{ $index + 1 }}</td>
 
-                                        <td>
-                                            {{ $item->durasi }} jam
-                                        </td>
+                                            <td class="fw-semibold">
+                                                {{ $detail->pc->nama_pc ?? 'PC tidak tersedia' }}
+                                            </td>
 
-                                        <td>
+                                            <td>
+                                                {{ $detail->waktu_mulai
+                                                    ? $detail->waktu_mulai->format('d-m-Y H:i')
+                                                    : '-' }}
+                                            </td>
+
+                                            <td>
+                                                {{ $detail->durasi }} jam
+                                            </td>
+
+                                            <td>
+                                                Rp{{ number_format((float) $detail->harga_per_jam, 0, ',', '.') }}
+                                            </td>
+
+                                            <td class="fw-semibold">
+                                                Rp{{ number_format((float) $detail->subtotal, 0, ',', '.') }}
+                                            </td>
+                                        </tr>
+                                    @empty
+                                        <tr>
+                                            <td colspan="6" class="text-center text-muted">
+                                                Belum ada rincian PC.
+                                            </td>
+                                        </tr>
+                                    @endforelse
+                                </tbody>
+
+                            </table>
+                        </div>
+
+                        <div class="row justify-content-end mt-3">
+                            <div class="col-md-5 col-lg-4">
+
+                                <div class="transaction-total p-3">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="fw-semibold">
+                                            Total Pembayaran
+                                        </span>
+
+                                        <span class="text-price fs-5">
                                             Rp{{ number_format((float) $item->total_biaya, 0, ',', '.') }}
-                                        </td>
+                                        </span>
+                                    </div>
 
-                                        <td>
+                                    <hr>
+
+                                    <div class="d-flex justify-content-between small">
+                                        <span>Status Penyewaan</span>
+
+                                        <span class="fw-semibold">
                                             {{ ucfirst(str_replace('_', ' ', $item->status_penyewaan)) }}
-                                        </td>
+                                        </span>
+                                    </div>
 
-                                        <td>
+                                    <div class="d-flex justify-content-between small mt-2">
+                                        <span>Status Pembayaran</span>
+
+                                        <span>
                                             @if (!$item->pembayaran)
                                                 <span class="badge bg-secondary">
                                                     Belum Dibayar
@@ -110,46 +221,44 @@
                                                     Ditolak
                                                 </span>
                                             @endif
-                                        </td>
+                                        </span>
+                                    </div>
 
-                                        <td>
-                                            @if (!$item->pembayaran || $item->pembayaran->status_pembayaran === 'ditolak')
-                                                <form
-                                                    action="{{ route('customer.pembayaran.kirim', $item->idpenyewaan) }}"
-                                                    method="POST"
-                                                    onsubmit="return confirm('Kirim pembayaran untuk penyewaan ini?')"
-                                                >
-                                                    @csrf
+                                </div>
 
-                                                    <button type="submit" class="btn btn-primary btn-sm">
-                                                        {{ $item->pembayaran ? 'Kirim Ulang' : 'Kirim Pembayaran' }}
-                                                    </button>
-                                                </form>
-                                            @else
-                                                <span class="text-muted">-</span>
-                                            @endif
-                                        </td>
-                                    </tr>
+                                <div class="mt-3">
+                                    @if (!$item->pembayaran || $item->pembayaran->status_pembayaran === 'ditolak')
+                                        <form
+                                            action="{{ route('customer.pembayaran.kirim', $item->idpenyewaan) }}"
+                                            method="POST"
+                                            onsubmit="return confirm('Kirim pembayaran untuk penyewaan ini?')"
+                                        >
+                                            @csrf
 
-                                    @if ($item->pembayaran && $item->pembayaran->alasan_penolakan)
-                                        <tr>
-                                            <td colspan="7">
-                                                <div class="alert alert-danger mb-0 py-2">
-                                                    <strong>Alasan penolakan:</strong>
-                                                    {{ $item->pembayaran->alasan_penolakan }}
-                                                </div>
-                                            </td>
-                                        </tr>
+                                            <button type="submit" class="btn btn-primary w-100">
+                                                {{ $item->pembayaran ? 'Kirim Ulang Pembayaran' : 'Kirim Pembayaran' }}
+                                            </button>
+                                        </form>
                                     @endif
-                                @endforeach
-                            </tbody>
+                                </div>
 
-                        </table>
+                            </div>
+                        </div>
+
+                        @if ($item->pembayaran && $item->pembayaran->alasan_penolakan)
+                            <div class="alert alert-danger mt-3 mb-0">
+                                <strong>Alasan Penolakan:</strong>
+                                {{ $item->pembayaran->alasan_penolakan }}
+                            </div>
+                        @endif
+
                     </div>
-
-                    {{ $penyewaan->links() }}
-
                 </div>
+
+            @endforeach
+
+            <div class="d-flex justify-content-end">
+                {{ $penyewaan->links() }}
             </div>
 
         @else
