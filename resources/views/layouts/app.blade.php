@@ -42,8 +42,8 @@
                         </li>
 
                         <li class="nav-item">
-                            <a href="{{ route('admin.area-warnet.index') }}"
-                                class="nav-link {{ request()->routeIs('admin.area-warnet.*') ? 'active' : '' }}">
+                            <a href="{{ route('admin.area_warnet.index') }}"
+                                class="nav-link {{ request()->routeIs('admin.area_warnet.*') ? 'active' : '' }}">
                                 <i class="nav-icon bi bi-geo-alt"></i>
                                 <p>Area Warnet</p>
                           </a>

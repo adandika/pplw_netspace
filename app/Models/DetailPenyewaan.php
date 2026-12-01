@@ -16,7 +16,17 @@ class DetailPenyewaan extends Model
     protected $fillable = [
         'penyewaan_idpenyewaan',
         'pc_idpc',
+        'harga_per_jam',
+        'subtotal',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'harga_per_jam' => 'decimal:2',
+            'subtotal' => 'decimal:2',
+        ];
+    }
 
     public function penyewaan(): BelongsTo
     {
