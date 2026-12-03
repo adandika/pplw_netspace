@@ -38,12 +38,12 @@
 
         <div class="card-body">
 
-            @if ($penyewaanAktif->isEmpty())
+            @if ($detailPenyewaanAktif->isEmpty())
                 <div class="alert alert-info mb-0">
                     Tidak ada penyewaan aktif yang dapat diperpanjang.
                 </div>
             @else
-                @foreach ($penyewaanAktif as $item)
+                @foreach ($detailPenyewaanAktif as $item)
                     <div class="border rounded p-3 mb-3">
                         <div class="mb-3">
                             <strong>{{ $item->kode_penyewaan }}</strong>

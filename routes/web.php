@@ -9,7 +9,12 @@ use App\Http\Controllers\AreaWarnetController;
 use App\Http\Controllers\SesiController;
 use App\Http\Controllers\PerpanjanganController;
 use App\Http\Controllers\PenyewaanController;
+use App\Http\Controllers\AdminDashboardController;
 
+// # ROUTE GUEST
+Route::get('/', function () {
+    return view('welcome');
+});
 // # ROUTE AUTENTIKASI
 Route::get('/login', [AuthController::class, 'showLogin'])
     ->name('login');
@@ -33,9 +38,7 @@ Route::middleware(['auth', 'role:admin'])
     ->group(function () {
 
         // # DASHBOARD ADMIN
-        Route::get('/', function () {
-            return 'Halaman Admin NetSpace';
-        })->name('home');
+        Route::get('/', [AdminDashboardController::class, 'index'])->name('home');
 
         // # CRUD KATEGORI PC
         Route::resource('kategori-pc', KategoriPcController::class)
@@ -94,9 +97,8 @@ Route::middleware(['auth', 'role:customer'])
     ->group(function () {
 
         // # DASHBOARD CUSTOMER
-        Route::get('/', function () {
-            return 'Halaman Customer NetSpace';
-        })->name('home');
+        Route::get('/', [PenyewaanController::class, 'dashboard'])
+            ->name('home');
 
         // # KATALOG PC DAN BOOKING
         Route::get('/penyewaan', [PenyewaanController::class, 'index'])

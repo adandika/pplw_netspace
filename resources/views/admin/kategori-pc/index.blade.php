@@ -1,201 +1,155 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kategori PC | NetSpace</title>
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+@extends('layouts.app')
 
-    <style>
-        body {
-            background-color: #f4f7fc;
-            font-family: Arial, sans-serif;
-        }
+@section('title', 'Kategori PC')
 
-        .navbar {
-            background-color: #111c35;
-        }
+@section('content')
+<div class="container-fluid px-0">
 
-        .navbar-brand {
-            color: #ffffff;
-            font-weight: 700;
-        }
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-1">Kategori PC</h3>
+            <p class="text-muted mb-0">Kelola kategori komputer NetSpace.</p>
+        </div>
 
-        .page-title {
-            color: #111c35;
-            font-weight: 700;
-        }
+        <a href="{{ route('admin.kategori-pc.create') }}" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i> Tambah Kategori
+        </a>
+    </div>
 
-        .card {
-            border: none;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(17, 28, 53, 0.06);
-        }
+    @if (session('success'))
+        <div class="alert alert-success alert-dismissible fade show">
+            <i class="bi bi-check-circle me-2"></i>{{ session('success') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
 
-        .btn-primary {
-            background-color: #2563eb;
-            border-color: #2563eb;
-        }
+    @if (session('error'))
+        <div class="alert alert-danger alert-dismissible fade show">
+            {{ session('error') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
 
-        .btn-primary:hover {
-            background-color: #1d4ed8;
-            border-color: #1d4ed8;
-        }
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <p class="text-muted mb-1">Total Kategori</p>
+                            <h3 class="fw-bold mb-0">{{ $kategoriPcs->total() }}</h3>
+                        </div>
+                        <div class="rounded-3 p-3 bg-primary bg-opacity-10 text-primary">
+                            <i class="bi bi-tags fs-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
-        .table thead th {
-            background-color: #111c35;
-            color: #ffffff;
-            white-space: nowrap;
-        }
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-4">
 
-        .table td {
-            vertical-align: middle;
-        }
-    </style>
-</head>
-<body>
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+                <div>
+                    <h5 class="fw-bold mb-1">Daftar Kategori</h5>
+                    <p class="text-muted small mb-0">Daftar kategori komputer yang terdaftar.</p>
+                </div>
+            </div>
 
-    <!-- # NAVBAR -->
-    <nav class="navbar navbar-dark">
-        <div class="container">
-            <a class="navbar-brand" href="{{ route('admin.home') }}">
-                NetSpace
-            </a>
+            <form action="{{ route('admin.kategori-pc.index') }}" method="GET" class="row g-2 mb-4">
+                <div class="col-md-5">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white">
+                            <i class="bi bi-search text-muted"></i>
+                        </span>
+                        <input
+                            type="text"
+                            name="search"
+                            class="form-control"
+                            placeholder="Cari nama kategori..."
+                            value="{{ $search }}"
+                        >
+                    </div>
+                </div>
 
-            <form action="{{ route('logout') }}" method="POST">
-                @csrf
-                <button type="submit" class="btn btn-outline-light btn-sm">
-                    Logout
-                </button>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-primary">
+                        Cari
+                    </button>
+                    <a href="{{ route('admin.kategori-pc.index') }}" class="btn btn-outline-secondary">
+                        Reset
+                    </a>
+                </div>
             </form>
-        </div>
-    </nav>
 
-    <!-- # KONTEN UTAMA -->
-    <main class="container py-5">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th width="10%">No.</th>
+                            <th>Nama Kategori</th>
+                            <th width="25%" class="text-center">Aksi</th>
+                        </tr>
+                    </thead>
 
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <div>
-                <h3 class="page-title mb-1">Kategori PC</h3>
-                <p class="text-secondary mb-0">
-                    Kelola data kategori komputer NetSpace.
-                </p>
-            </div>
-
-            <a href="{{ route('admin.kategori-pc.create') }}"
-               class="btn btn-primary">
-                + Tambah Kategori
-            </a>
-        </div>
-
-        <!-- # NOTIFIKASI -->
-        @if (session('success'))
-            <div class="alert alert-success alert-dismissible fade show">
-                {{ session('success') }}
-                <button type="button" class="btn-close"
-                        data-bs-dismiss="alert"></button>
-            </div>
-        @endif
-
-        @if (session('error'))
-            <div class="alert alert-danger alert-dismissible fade show">
-                {{ session('error') }}
-                <button type="button" class="btn-close"
-                        data-bs-dismiss="alert"></button>
-            </div>
-        @endif
-
-        <!-- # TABEL KATEGORI -->
-        <div class="card">
-            <div class="card-body p-4">
-
-                <form action="{{ route('admin.kategori-pc.index') }}"
-                      method="GET"
-                      class="row g-2 mb-4">
-
-                    <div class="col-md-5">
-                        <input type="text"
-                               name="search"
-                               class="form-control"
-                               placeholder="Cari nama kategori..."
-                               value="{{ $search }}">
-                    </div>
-
-                    <div class="col-auto">
-                        <button type="submit" class="btn btn-primary">
-                            Cari
-                        </button>
-
-                        <a href="{{ route('admin.kategori-pc.index') }}"
-                           class="btn btn-outline-secondary">
-                            Reset
-                        </a>
-                    </div>
-                </form>
-
-                <div class="table-responsive">
-                    <table class="table table-bordered table-hover">
-                        <thead>
+                    <tbody>
+                        @forelse ($kategoriPcs as $index => $kategoriPc)
                             <tr>
-                                <th width="10%">No.</th>
-                                <th>Nama Kategori</th>
-                                <th width="25%" class="text-center">Aksi</th>
+                                <td class="text-muted">
+                                    {{ $kategoriPcs->firstItem() + $index }}
+                                </td>
+
+                                <td class="fw-semibold">
+                                    {{ $kategoriPc->nama_kategori }}
+                                </td>
+
+                                <td class="text-center">
+                                    <a
+                                        href="{{ route('admin.kategori-pc.edit', $kategoriPc->idkategori_pc) }}"
+                                        class="btn btn-sm btn-outline-primary me-1"
+                                    >
+                                        <i class="bi bi-pencil-square me-1"></i>Edit
+                                    </a>
+
+                                    <form
+                                        action="{{ route('admin.kategori-pc.destroy', $kategoriPc->idkategori_pc) }}"
+                                        method="POST"
+                                        class="d-inline"
+                                        onsubmit="return confirm('Yakin ingin menghapus kategori ini?')"
+                                    >
+                                        @csrf
+                                        @method('DELETE')
+
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash me-1"></i>Hapus
+                                        </button>
+                                    </form>
+                                </td>
                             </tr>
-                        </thead>
-
-                        <tbody>
-                            @forelse ($kategoriPcs as $index => $kategoriPc)
-                                <tr>
-                                    <td>
-                                        {{ $kategoriPcs->firstItem() + $index }}
-                                    </td>
-
-                                    <td>
-                                        {{ $kategoriPc->nama_kategori }}
-                                    </td>
-
-                                    <td class="text-center">
-                                        <a href="{{ route('admin.kategori-pc.edit', $kategoriPc->idkategori_pc) }}"
-                                           class="btn btn-warning btn-sm">
-                                            Edit
-                                        </a>
-
-                                        <form action="{{ route('admin.kategori-pc.destroy', $kategoriPc->idkategori_pc) }}"
-                                              method="POST"
-                                              class="d-inline"
-                                              onsubmit="return confirm('Yakin ingin menghapus kategori ini?')">
-                                            @csrf
-                                            @method('DELETE')
-
-                                            <button type="submit"
-                                                    class="btn btn-danger btn-sm">
-                                                Hapus
-                                            </button>
-                                        </form>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="3" class="text-center py-4">
-                                        Data kategori tidak ditemukan.
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-
-                <!-- # PAGINATION -->
-                <div class="d-flex justify-content-end mt-3">
-                    {{ $kategoriPcs->links('pagination::bootstrap-5') }}
-                </div>
-
+                        @empty
+                            <tr>
+                                <td colspan="3" class="text-center py-5">
+                                    <i class="bi bi-inbox fs-1 text-muted d-block mb-2"></i>
+                                    <h6 class="fw-semibold">Belum Ada Data Kategori</h6>
+                                    <p class="text-muted small mb-0">
+                                        Data kategori belum tersedia atau tidak ditemukan.
+                                    </p>
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
             </div>
+
+            <div class="d-flex justify-content-end mt-3">
+                {{ $kategoriPcs->links('pagination::bootstrap-5') }}
+            </div>
+
         </div>
+    </div>
 
-    </main>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-</body>
-</html>
+</div>
+@endsection

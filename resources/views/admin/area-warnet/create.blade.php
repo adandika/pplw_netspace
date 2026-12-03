@@ -1,16 +1,117 @@
-<h3>Tambah Area Warnet</h3>
 
-<form action="{{ route('admin.area_warnet.store') }}" method="POST">
-    @csrf
-    <div>
-        <label>Nama Area</label>
-        <input type="text" name="nama_area" maxlength="45" value="{{ old('nama_area') }}" required>
-        @error('nama_area')
-            <small style="color: red;">{{ $message }}</small>
-        @enderror
+@extends('layouts.app')
+
+@section('title', 'Tambah Area Warnet')
+
+@section('content')
+
+<div class="page-heading">
+    <h2>Tambah Area Warnet</h2>
+    <p>Tambahkan area baru untuk pengelolaan komputer NetSpace.</p>
+</div>
+
+<div class="row">
+    <div class="col-lg-7">
+
+        <div class="dashboard-panel">
+
+            <div class="panel-heading">
+                <div>
+                    <h5>Informasi Area</h5>
+                    <p>Masukkan nama area warnet yang ingin ditambahkan.</p>
+                </div>
+                <span class="form-icon">
+                    <i class="bi bi-geo-alt"></i>
+                </span>
+            </div>
+
+            <form action="{{ route('admin.area_warnet.store') }}" method="POST">
+                @csrf
+
+                <div class="mb-4">
+                    <label for="nama_area" class="form-label">
+                        Nama Area Warnet
+                        <span class="text-danger">*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        name="nama_area"
+                        id="nama_area"
+                        class="form-control @error('nama_area') is-invalid @enderror"
+                        value="{{ old('nama_area') }}"
+                        placeholder="Contoh: Area Gaming"
+                        maxlength="45"
+                        required
+                    >
+
+                    @error('nama_area')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+
+                    <small class="text-muted">
+                        Maksimal 45 karakter.
+                    </small>
+                </div>
+
+                <div class="d-flex gap-2 justify-content-end">
+                    <a href="{{ route('admin.area_warnet.index') }}"
+                       class="btn btn-light border">
+                        <i class="bi bi-arrow-left me-1"></i>
+                        Kembali
+                    </a>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-1"></i>
+                        Simpan Area
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+
     </div>
+</div>
 
-    <br>
-    <button type="submit">Simpan</button>
-    <a href="{{ route('admin.area_warnet.index') }}">Batal</a>
-</form>
+@endsection
+
+@push('scripts')
+<style>
+    .form-icon {
+        width: 38px;
+        height: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #eaf2ff;
+        color: #1769d2;
+        border-radius: 8px;
+        font-size: 18px;
+    }
+
+    .form-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #34445d;
+    }
+
+    .form-control {
+        padding: 11px 13px;
+        border-color: #dfe6f0;
+        border-radius: 7px;
+        font-size: 13px;
+    }
+
+    .form-control:focus {
+        border-color: #1769d2;
+        box-shadow: 0 0 0 3px rgba(23, 105, 210, 0.1);
+    }
+
+    .btn {
+        border-radius: 7px;
+        font-size: 13px;
+        padding: 9px 15px;
+    }
+</style>
+@endpush

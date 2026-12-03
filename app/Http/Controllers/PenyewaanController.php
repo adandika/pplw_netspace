@@ -16,6 +16,57 @@ use Carbon\Carbon;
 
 class PenyewaanController extends Controller
 {
+        // DASHBOARD CUSTOMER
+
+public function dashboard(): View
+{
+    $userId = Auth::id();
+
+    $totalPenyewaan = Penyewaan::where('user_iduser', $userId)->count();
+
+    $menungguPembayaran = Penyewaan::where('user_iduser', $userId)
+        ->where('status_penyewaan', 'menunggu_pembayaran')
+        ->count();
+
+    $sedangBerlangsung = Penyewaan::where('user_iduser', $userId)
+        ->where('status_penyewaan', 'berlangsung')
+        ->count();
+
+    $penyewaanAktif = Penyewaan::with([
+        'detailPenyewaan.pc.kategori',
+        'detailPenyewaan.pc.area',
+        'detailPenyewaan.sesi',
+    ])
+        ->where('user_iduser', $userId)
+        ->where('status_penyewaan', 'berlangsung')
+        ->latest('tgl_penyewaan')
+        ->first();
+
+    $pcTersedia = PC::with(['kategori', 'area'])
+        ->where('status', '1')
+        ->orderBy('nama_pc')
+        ->take(4)
+        ->get();
+
+    $penyewaanTerbaru = Penyewaan::with([
+        'pembayaran',
+        'detailPenyewaan.pc',
+    ])
+        ->where('user_iduser', $userId)
+        ->latest('tgl_penyewaan')
+        ->take(5)
+        ->get();
+
+    return view('customer.dashboard', compact(
+        'totalPenyewaan',
+        'menungguPembayaran',
+        'sedangBerlangsung',
+        'penyewaanAktif',
+        'pcTersedia',
+        'penyewaanTerbaru'
+    ));
+}
+
     // # MENAMPILKAN KATALOG PC CUSTOMER
     public function index(): View
     {
