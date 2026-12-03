@@ -10,6 +10,9 @@ use App\Http\Controllers\SesiController;
 use App\Http\Controllers\PerpanjanganController;
 use App\Http\Controllers\PenyewaanController;
 use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\SesiCheckoutControlelr;
+use App\Http\Controllers\SesiCheckoutController;
+use App\Models\Sesi;
 
 // # ROUTE GUEST
 Route::get('/', function () {
@@ -115,10 +118,15 @@ Route::middleware(['auth', 'role:customer'])
         Route::post('/penyewaan/{id}/pembayaran', [PembayaranController::class, 'kirim'])
             ->name('pembayaran.kirim');
 
+        // # MANAJEMEN SESI
+        Route::post('/customer/sesi/{id}/checkout', [SesiController::class, 'checkoutCustomer'])
+            ->name('sesi.checkout');
+
         // # PERPANJANGAN CUSTOMER
         Route::get('/perpanjangan', [PerpanjanganController::class, 'customerIndex'])
             ->name('perpanjangan.index');
 
         Route::post('/detail-penyewaan/{id}/perpanjangan', [PerpanjanganController::class, 'store'])
             ->name('perpanjangan.store');
+
     });

@@ -299,10 +299,21 @@
 
             <div class="d-flex flex-wrap gap-2 mt-4">
                 <a href="{{ route('customer.perpanjangan.index') }}"
-                   class="btn btn-light fw-semibold">
+                class="btn btn-light fw-semibold">
                     <i class="bi bi-plus-circle me-1"></i>
                     Extend Session
                 </a>
+            </div>
+
+            <form action="{{ route('customer.sesi.checkout', $detailAktif->sesi->idsesi) }}" method="POST" class="m-0">
+                    @csrf
+                    <button type="submit"
+                            class="btn btn-danger fw-semibold"
+                            onclick="return confirm('Apakah Anda yakin ingin mengakhiri sesi {{ $detailAktif->pc->nama_pc ?? 'PC ini' }} sekarang?')">
+                        <i class="bi bi-stop-circle me-1"></i>
+                        End Session
+                    </button>
+                </form>
             </div>
         </div>
     @else

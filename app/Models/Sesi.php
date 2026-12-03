@@ -22,6 +22,11 @@ class Sesi extends Model
         'detail_penyewaan_iddetail_penyewaan',
     ];
 
+    protected $casts = [
+        'waktu_checkin' => 'datetime',
+        'waktu_checkout' => 'datetime',
+    ];
+
     public function detailPenyewaan(): BelongsTo
     {
         return $this->belongsTo(

@@ -56,9 +56,7 @@
                             </td>
                             <td>
                                 @if ($item->status_sesi === 'aktif')
-                                    <form action="{{ route('admin.sesi.checkout', $item->idsesi) }}"
-                                          method="POST"
-                                          onsubmit="return confirm('Lakukan checkout sesi PC ini?')">
+                                    <form action="{{ route('admin.sesi.checkout', $item->idsesi) }}" method="POST" onsubmit="return confirm('Lakukan checkout sesi PC ini?')">
                                         @csrf
                                         @method('PATCH')
                                         <button class="btn btn-danger btn-sm" type="submit">
